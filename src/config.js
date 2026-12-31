@@ -6,5 +6,5 @@ export const GAME_CONFIG = {
   cachePrefix: "grq-pwa-",
   manifestId: "/grammar-rhetoric-quest/",
   defaultFriendlyPace: false,
-  defaultVoiceEnabled: false
+  defaultVoiceEnabled: true
 };
