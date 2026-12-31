@@ -1,0 +1,12 @@
+{
+  "name": "grammar-rhetoric-quest",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "8-bit RPG Grammar, Vocabulary, Evidence & Rhetoric adventure aligned to CCSS-ELA, GED RLA, ACT English & SAT Reading/Writing.",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build": "node scripts/build.mjs"
+  },
+  "license": "Apache-2.0"
+}
