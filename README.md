@@ -1,5 +1,7 @@
 # Grammar & Rhetoric Quest 📰✍️
 
+![Gameplay Demo](./assets/demo.gif)
+
 An 8-bit retro newsroom & detective RPG aligned to **CCSS-ELA, GED RLA, ACT English, and SAT Reading & Writing** (Ages 11–18)!
 
 **[▶ Play Now on GitHub Pages](https://jacobbeasley.github.io/grammar-rhetoric-quest/)**
