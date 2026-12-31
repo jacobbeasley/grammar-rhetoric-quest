@@ -1,6 +1,7 @@
 import { getLevel, generateGrammarQuestion } from "../data/grammar-levels.js";
 import { getHero } from "../data/heroes.js";
 import { gameAudio } from "../audio.js";
+import { gameTts } from "../tts.js";
 import { drawHeroSprite, drawMonsterSprite, drawStarIcon } from "../sprites.js";
 import { updateProfile, MAX_HEARTS } from "../storage.js";
 import { launchFlyingStar, launchConfettiShower } from "../effects.js";
@@ -49,6 +50,7 @@ export function renderGrammarChaseScreen(rootEl, ctx, levelId, monsterObj, openi
           <span class="hud-pill hud-hearts-pill" id="hudHearts">${"❤️".repeat(Math.max(0, prof.hearts ?? MAX_HEARTS)) || "💔"}</span>
           <span class="hud-pill hud-star-pill" id="hudStarCounter">★ ${prof.totalStars}</span>
           <button type="button" class="btn btn-sm" id="btnStyleGuide">📰 Style Guide</button>
+          <button type="button" class="btn btn-icon" id="btnVoice" title="Toggle Voice Read-Aloud">${state.settings.voiceEnabled !== false ? "🗣️ON" : "🗣️OFF"}</button>
           <button type="button" class="btn btn-icon" id="btnSfx">${state.settings.sfxMuted ? "🔇" : "🔊"}</button>
           <button type="button" class="btn btn-icon" id="btnBgm">${state.settings.bgmEnabled ? "🎵ON" : "🎵OFF"}</button>
         </div>
@@ -61,6 +63,7 @@ export function renderGrammarChaseScreen(rootEl, ctx, levelId, monsterObj, openi
       <div class="pixel-panel" style="padding:14px;text-align:center;margin-bottom:10px;">
         <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <span id="qPrompt" style="font-family:var(--font-mono);font-size:clamp(14px,2.5vw,18px);font-weight:900;max-width:650px;line-height:1.45;"></span>
+          <button type="button" class="btn btn-gold btn-sm" id="btnReadAloud">🔊 Read Aloud</button>
           <button type="button" class="btn btn-sm" id="btnHintScroll">💡 Hint Scroll</button>
         </div>
         <div id="qHintBox" hidden class="pixel-panel-soft" style="padding:8px 12px;margin:0 auto 10px;max-width:560px;font-size:13px;color:var(--teal-dark);font-weight:800;"></div>
@@ -85,6 +88,7 @@ export function renderGrammarChaseScreen(rootEl, ctx, levelId, monsterObj, openi
       .map((ch) => `<button type="button" class="btn btn-gold" data-choice="${esc(ch)}" style="font-size:14px;padding:12px 10px;justify-content:center;font-weight:900;text-align:center;">${esc(ch)}</button>`)
       .join("");
     qChoices.querySelectorAll("[data-choice]").forEach((btn) => btn.addEventListener("click", () => handleChoice(btn.dataset.choice, btn)));
+    gameTts.speak(currentQ.spoken || currentQ.prompt);
   }
 
   function handleChoice(val, btnEl) {
@@ -102,6 +106,8 @@ export function renderGrammarChaseScreen(rootEl, ctx, levelId, monsterObj, openi
     }
   }
 
+  rootEl.querySelector("#btnVoice")?.addEventListener("click", (e) => { const st = ctx.toggleVoice(); e.currentTarget.textContent = st.settings.voiceEnabled !== false ? "🗣️ON" : "🗣️OFF"; });
+  rootEl.querySelector("#btnReadAloud")?.addEventListener("click", () => { gameAudio.playClick(); gameTts.speak(currentQ.spoken || currentQ.prompt, { force: true }); });
   rootEl.querySelector("#btnHintScroll")?.addEventListener("click", () => { gameAudio.playClick(); qHintBox.hidden = !qHintBox.hidden; });
   rootEl.querySelector("#btnStyleGuide")?.addEventListener("click", () => {
     gameAudio.playClick();
