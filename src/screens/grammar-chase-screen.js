@@ -154,6 +154,7 @@ export function renderGrammarChaseScreen(rootEl, ctx, levelId, monsterObj, openi
     const cr = canvas.getBoundingClientRect(), sr = hudStarCounter.getBoundingClientRect();
     for (let i = 0; i < rewardStars; i++) setTimeout(() => launchFlyingStar(cr.left + cr.width * 0.8, cr.top + cr.height * 0.5, sr.left + sr.width / 2, sr.top + sr.height / 2, () => { hudStarCounter.textContent = `★ ${ctx.getActiveProfile()?.totalStars ?? newTotal}`; }), i * 180);
     const defeatQuip = tpl.defeatQuips[Math.floor(Math.random() * tpl.defeatQuips.length)];
+    gameTts.speak(`Front page saved! ${defeatQuip}`);
     const modalRoot = document.getElementById("modalRoot");
     modalRoot.innerHTML = `
       <div class="modal-backdrop"><div class="modal-card" style="text-align:center;">
@@ -164,6 +165,7 @@ export function renderGrammarChaseScreen(rootEl, ctx, levelId, monsterObj, openi
       </div></div>
     `;
     modalRoot.querySelector("#btnBackToMaze")?.addEventListener("click", () => { gameAudio.playClick(); modalRoot.innerHTML = ""; ctx.goMaze(level.id); });
+    setTimeout(() => modalRoot.querySelector("#btnBackToMaze")?.focus(), 60);
   }
 
   function handleCaught() {
@@ -172,6 +174,7 @@ export function renderGrammarChaseScreen(rootEl, ctx, levelId, monsterObj, openi
     updateProfile(profile.id, (p) => { p.hearts = Math.max(0, (p.hearts ?? MAX_HEARTS) - 1); rem = p.hearts; });
     ctx.refreshState();
     hudHearts.textContent = "❤️".repeat(rem) || "💔";
+    gameTts.speak(`Typo trap! ${monsterObj.name} caught up. ${rem > 0 ? "Try again!" : "Great run! Save your score to the Hall of Fame!"}`);
     const modalRoot = document.getElementById("modalRoot");
     modalRoot.innerHTML = `
       <div class="modal-backdrop"><div class="modal-card" style="text-align:center;">
@@ -186,6 +189,7 @@ export function renderGrammarChaseScreen(rootEl, ctx, levelId, monsterObj, openi
     modalRoot.querySelector("#btnRetryChase")?.addEventListener("click", () => { modalRoot.innerHTML = ""; ctx.goChase(level.id, monsterObj, openingQuip); });
     modalRoot.querySelector("#btnFleeMaze")?.addEventListener("click", () => { modalRoot.innerHTML = ""; ctx.goMaze(level.id); });
     modalRoot.querySelector("#btnEnterHof")?.addEventListener("click", () => { modalRoot.innerHTML = ""; ctx.openHallOfFameEntryModal("caught", level); });
+    setTimeout(() => modalRoot.querySelector(rem > 0 ? "#btnRetryChase" : "#btnEnterHof")?.focus(), 60);
   }
 
   function drawArena(ts) {

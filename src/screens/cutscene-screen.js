@@ -31,6 +31,10 @@ export function renderCutsceneScreen(rootEl, ctx, completedLevel) {
   let hofSaved = false;
   let skipped = false;
   const targetStars = profile.totalStars || 0;
+  const state = ctx.getState();
+  const voiceLabel = state.settings.voiceEnabled !== false ? "🗣️ON" : "🗣️OFF";
+  const sfxLabel = state.settings.sfxMuted ? "🔇" : "🔊";
+  const bgmLabel = state.settings.bgmEnabled ? "🎵ON" : "🎵OFF";
 
   rootEl.innerHTML = `
     <div class="hud-bar">
@@ -38,6 +42,9 @@ export function renderCutsceneScreen(rootEl, ctx, completedLevel) {
         <span class="hud-title">👑 GRAND VICTORY CELEBRATION!</span>
       </div>
       <div class="hud-group">
+        <button type="button" class="btn btn-icon" id="btnVoice">${voiceLabel}</button>
+        <button type="button" class="btn btn-icon" id="btnSfx">${sfxLabel}</button>
+        <button type="button" class="btn btn-icon" id="btnBgm">${bgmLabel}</button>
         <button type="button" class="btn btn-sm" id="btnSkipCutscene">Skip ⏭</button>
       </div>
     </div>
@@ -175,6 +182,19 @@ export function renderCutsceneScreen(rootEl, ctx, completedLevel) {
     }
     rafId = requestAnimationFrame(drawCutscene);
   }
+
+  rootEl.querySelector("#btnVoice")?.addEventListener("click", (e) => {
+    const st = ctx.toggleVoice();
+    e.currentTarget.textContent = st.settings.voiceEnabled !== false ? "🗣️ON" : "🗣️OFF";
+  });
+  rootEl.querySelector("#btnSfx")?.addEventListener("click", (e) => {
+    const st = ctx.toggleSfx();
+    e.currentTarget.textContent = st.settings.sfxMuted ? "🔇" : "🔊";
+  });
+  rootEl.querySelector("#btnBgm")?.addEventListener("click", (e) => {
+    const st = ctx.toggleBgm("./assets/music/victory.mp3");
+    e.currentTarget.textContent = st.settings.bgmEnabled ? "🎵ON" : "🎵OFF";
+  });
 
   const skipBtn = rootEl.querySelector("#btnSkipCutscene");
   skipBtn?.addEventListener("click", () => {

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { GAME_CONFIG } from "../src/config.js";
-import { LEVELS, generateGrammarQuestion } from "../src/data/grammar-levels.js";
+import { LEVELS, LEVEL_LESSONS, generateGrammarQuestion } from "../src/data/grammar-levels.js";
 import { generateLevelMaze, findPath } from "../src/maze-gen.js";
 import { createProfile, loadState, setResumeScene, addHallOfFameEntry, STORAGE_KEY } from "../src/storage.js";
 
@@ -40,6 +40,32 @@ test("all 7 Grammar & Rhetoric worlds have valid mazes, sprites, 10+ quips, hint
       assert.equal(new Set(q.choices).size, q.choices.length);
     }
   }
+});
+
+test("all 7 Grammar & Rhetoric worlds have 3 lesson slides (21 total) and 15 unique questions each (105 total)", () => {
+  let totalSlides = 0;
+  let totalUniqueQuestions = 0;
+  for (const lvl of LEVELS) {
+    const slides = LEVEL_LESSONS[lvl.id];
+    assert.ok(Array.isArray(slides) && slides.length === 3, `Expected 3 lesson slides for ${lvl.id}`);
+    totalSlides += slides.length;
+    for (const s of slides) {
+      assert.ok(s.icon && s.title && Array.isArray(s.bullets) && s.bullets.length >= 2 && s.spoken);
+    }
+
+    const seenPrompts = new Set();
+    for (let i = 0; i < 45; i++) {
+      const q = generateGrammarQuestion(lvl.id);
+      assert.ok(q.prompt && q.answer && q.hint);
+      assert.ok(q.choices.includes(q.answer));
+      assert.equal(new Set(q.choices).size, q.choices.length, `Duplicate choice in ${lvl.id}: ${q.prompt}`);
+      seenPrompts.add(q.prompt);
+    }
+    assert.equal(seenPrompts.size, 15, `Expected 15 unique questions in ${lvl.id}, got ${seenPrompts.size}`);
+    totalUniqueQuestions += seenPrompts.size;
+  }
+  assert.equal(totalSlides, 21);
+  assert.equal(totalUniqueQuestions, 105);
 });
 
 test("profile & Hall of Fame storage", () => {
