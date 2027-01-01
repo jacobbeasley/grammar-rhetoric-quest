@@ -111,7 +111,12 @@ export function renderGrammarChaseScreen(rootEl, ctx, levelId, monsterObj, openi
   rootEl.querySelector("#btnHintScroll")?.addEventListener("click", () => { gameAudio.playClick(); qHintBox.hidden = !qHintBox.hidden; });
   rootEl.querySelector("#btnStyleGuide")?.addEventListener("click", () => {
     gameAudio.playClick();
+    const pausedAt = performance.now();
     const modalRoot = document.getElementById("modalRoot");
+    const closeSg = () => {
+      startedAt += performance.now() - pausedAt;
+      modalRoot.innerHTML = "";
+    };
     modalRoot.innerHTML = `
       <div class="modal-backdrop" id="sgBackdrop">
         <div class="modal-card" style="max-width:480px;">
@@ -126,8 +131,8 @@ export function renderGrammarChaseScreen(rootEl, ctx, levelId, monsterObj, openi
         </div>
       </div>
     `;
-    modalRoot.querySelector("#btnCloseSg")?.addEventListener("click", () => { modalRoot.innerHTML = ""; });
-    modalRoot.querySelector("#sgBackdrop")?.addEventListener("click", (e) => { if (e.target.id === "sgBackdrop") modalRoot.innerHTML = ""; });
+    modalRoot.querySelector("#btnCloseSg")?.addEventListener("click", closeSg);
+    modalRoot.querySelector("#sgBackdrop")?.addEventListener("click", (e) => { if (e.target.id === "sgBackdrop") closeSg(); });
   });
   rootEl.querySelector("#btnSfx")?.addEventListener("click", (e) => { const st = ctx.toggleSfx(); e.currentTarget.textContent = st.settings.sfxMuted ? "🔇" : "🔊"; });
   rootEl.querySelector("#btnBgm")?.addEventListener("click", (e) => { const st = ctx.toggleBgm(monsterObj.isBoss ? "./assets/music/boss.mp3" : "./assets/music/chase.mp3"); e.currentTarget.textContent = st.settings.bgmEnabled ? "🎵ON" : "🎵OFF"; });
